@@ -52,7 +52,15 @@ mobile. Every item below cost real debugging time. Read the relevant section
 - **Assets** (images, video) → host on the reference build (e.g. Cloudflare
   Pages) and reference by absolute URL, OR upload into Squarespace. If a
   WebGL/canvas hero reads images cross-origin, the host MUST send CORS headers
-  (see WebGL below).
+  (see WebGL below). **Pick ONE host per asset and know which it is** — an image
+  uploaded to Squarespace is re-served from `images.squarespace-cdn.com/<hash>/`,
+  a *different origin* from your repo/Cloudflare copy, so editing the repo copy
+  changes nothing on the live site. This bites hardest on **mobile image swaps**:
+  a hero that does `src.replace('.jpg','-m.jpg')` on an uploaded image builds a
+  Squarespace-CDN URL for a `-m.jpg` that was never uploaded there → 404 on every
+  phone (and the editor, running at desktop width, hides it). Rebuild the swapped
+  URL against the host where the `-m` crops truly live. Full writeup + fix:
+  `references/gotchas.md` §6 "swap-target trap."
 
 ## Saving Custom CSS reliably (this WILL bite you)
 

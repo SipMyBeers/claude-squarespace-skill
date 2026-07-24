@@ -155,9 +155,49 @@ Responsive hero:
   }
   ```
 - svh→vh: the desktop `.hero3d{height:100svh}` is dropped by LESS; use `100vh`.
-- Mobile `-m.jpg` crops are swapped by the hero JS at load time; the editor
-  preview (inits at desktop width) won't show the swap — verify on device, and
-  hard-refresh to clear cached stale `-m.jpg`.
+
+### Where hero images actually live (the swap-target trap)
+
+This one burned hours. **Any image you drop into a Squarespace Code Block /
+image field is re-hosted on `images.squarespace-cdn.com/content/<siteid>/<hash>/
+name.jpg`** — a hashed URL you don't control. Your repo/Cloudflare copies are a
+*different* origin. Only assets you hard-code as absolute URLs in the Code Block
+(e.g. a hero `<video>` `src`) load from your host; everything else is on the SQS
+CDN.
+
+So a mobile swap that string-replaces the `<img>` src is a landmine:
+
+```js
+// BUG: builds .../<hash>/hero-6-m.jpg on the SQUARESPACE CDN, which was never
+// uploaded there → 404 on every phone. In the editor it silently no-ops
+// (innerWidth>760), so you only see the wide desktop banner zoomed in.
+imgs[mi].src = imgs[mi].getAttribute('src').replace(/\.jpg$/, '-m.jpg');
+
+// FIX: rebuild the URL against the host where the -m crops REALLY live, keyed
+// off the filename, not the CDN path. That host must send CORS (see below).
+var m = imgs[mi].getAttribute('src').match(/hero-(\d+)\.jpg/);
+if (m) imgs[mi].src = 'https://your-host.pages.dev/hero-' + m[1] + '-m.jpg';
+```
+
+- The cross-origin host needs `Access-Control-Allow-Origin: *` (Cloudflare Pages
+  `_headers`: `/*.jpg\n  Access-Control-Allow-Origin: *`) or the WebGL/canvas
+  path taints; add `Cache-Control: public, max-age=300, must-revalidate` too so
+  re-deployed crops don't stick stale in the browser.
+- **You cannot validate an `innerWidth`-gated mobile swap in the editor.** The
+  editor preview (and its "Mobile View") runs the page at *desktop* width, so
+  the swap never fires there — you see the desktop image. Resize a real browser
+  to ≤760px or load the published URL on a phone. Symptom of the unfired/404
+  swap: every slide is the wide 3:1 banner zoomed ~3.7× into its dead center
+  (e.g. a step-and-repeat sponsor wall instead of the person).
+- Crop format for an edge-to-edge mobile hero: **subject-framed 4:5 `cover`
+  crops (1080×1350), per-slide gravity** (a person off to one side needs
+  `-gravity east/west`, not `center`). A "full frame on a blurred backdrop"
+  composite is the WRONG format here — a container taller than 4:5 `cover`-zooms
+  it and you lose both the blur bars and the framing. Match the crop aspect to
+  the real container aspect.
+  ```bash
+  magick SRC -resize 1080x1350^ -gravity east -extent 1080x1350 -strip -q 86 hero-6-m.jpg
+  ```
 
 ## 7. Native Form Block
 
@@ -241,6 +281,9 @@ area) or the field wasn't the dirty one — repeat on an actual code line.
 | All of mobile giant/broken | horizontal overflow → Safari zoom-out → `overflow-x:hidden` + clip wide el |
 | Mobile heading enormous | had no mobile size (wrong class assumed) → clamp the ACTUAL class |
 | Mobile hero tiny strip / purple edges | desktop contain on tall screen → mobile portrait crop + cover |
+| Mobile hero every slide zoomed into its center / wrong pan | `-m.jpg` swap string-replaced a Squarespace-CDN src → 404; point swap at the real cross-origin host (see §6 swap-target trap), use per-slide gravity crops |
+| Changed the hero image but nothing updated | you edited a repo/Cloudflare copy; the hero loads the SQS-CDN upload (or vice-versa) → confirm the actual `src` host first (`curl` the published page, grep image URLs) |
+| Re-deployed images still show old | long/default CDN+browser cache → set `Cache-Control: max-age=300, must-revalidate` on the host and hard-refresh |
 | Mobile menu links unreadable | dark-on-dark → set link color white |
 | Form submit is orange pill | it's a `<button class="form-submit-button">`, not input[type=submit] |
 | Form input bg won't change | inputs refuse background → style the `.field` wrapper |
