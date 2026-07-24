@@ -3,7 +3,7 @@ name: squarespace-port
 description: >-
   Port a designed static/custom site (Cloudflare Pages, a static build, a
   Figma-to-code export, etc.) INTO Squarespace 7.1 by pasting markup into Code
-  Blocks and CSS into Design > Custom CSS, and driving the admin via a browser.
+  Blocks and CSS into the Design / Custom CSS panel, and driving the admin via a browser.
   Use this WHENEVER the task involves editing a Squarespace 7.1 site's Custom
   CSS or Code Injection, pasting HTML/CSS into a Squarespace Code Block, making
   a Squarespace site match an existing design, or debugging why a Squarespace
