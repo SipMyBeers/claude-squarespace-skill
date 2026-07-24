@@ -1,37 +1,53 @@
-# squarespace-port
+# Claude Squarespace Skill
 
-A Claude Code / Claude skill that captures the hard-won, non-obvious behaviors
-of porting a designed static site (Cloudflare Pages, a static build, a
-Figma-to-code export) **into Squarespace 7.1** — pasting markup into Code
-Blocks, styling via `Design → Custom CSS`, rebuilding JS-injected chrome via
-Code Injection, and surviving the platform's many traps (stripped `<style>`,
-LESS quirks, `.section-border` white overlays, `.preFade`, the mobile zoom-out
-cascade, WebGL cross-origin textures, native Form Blocks, fluid-engine height,
-and a Custom CSS editor that silently reverts saves).
+**A [Claude](https://claude.com/claude-code) / Claude Code skill for porting a
+designed site into Squarespace 7.1** — and surviving every non-obvious platform
+trap along the way. If you searched *"claude squarespace skill"*, this is it.
 
-Every item was learned by burning time on a real live-site port. The point of
-the skill is that the next agent starts with the map instead of rediscovering it.
+Squarespace is not a blank canvas: it strips your `<style>` out of Code Blocks,
+compiles Custom CSS as old LESS, paints section backgrounds through a hidden
+overlay, stamps `opacity:0` on your headings, hides the Custom CSS panel where
+you won't look, silently reverts saves, and makes the mobile preview lie. Every
+one of those cost real hours on a live site. This skill hands the next
+agent (or you) the map instead of the maze.
+
+> **Keywords:** Claude skill · Claude Code skill · Claude Agent Skill ·
+> Squarespace · Squarespace 7.1 · Squarespace Custom CSS · Squarespace Code
+> Injection · Squarespace Code Block · port a site to Squarespace · make
+> Squarespace match a design · Squarespace mobile fixes · Squarespace WebGL hero.
+
+## What it covers
+
+- **Where Custom CSS actually lives** (`Design → Custom CSS` / `/config/design/custom-css` — not Settings, not "Website > Styles").
+- **Squarespace strips `<style>` from Code Blocks** — all CSS goes in the Custom CSS panel.
+- **The save ritual** — a programmatic `setValue` doesn't persist; you need a real keystroke + a reload to verify.
+- **LESS traps** — escaping `saturate()` in filters, `svh` being dropped, a `*/` inside a comment killing your `:root`.
+- **Invisible content** — section theme colors, the white `div.section-border` overlay, `.preFade`.
+- **The mobile zoom-out cascade** — one over-wide element makes Safari zoom out so your `@media` queries stop applying.
+- **The editor preview lies about mobile** — verify on a real device.
+- **WebGL/canvas heroes** — cross-origin textures ("same image every slide") and the `crossOrigin` fix.
+- **Native Form Blocks, fluid-engine height, rebuilding JS-injected nav/footer, and measure-don't-screenshot verification.**
 
 ## Install
 
-Copy the folder into your skills directory:
+Claude Code reads skills from `~/.claude/skills/` (personal) or
+`.claude/skills/` (per-project):
 
 ```bash
-# Claude Code (personal skills)
-cp -r squarespace-port ~/.claude/skills/
-
-# or a project's skills
-cp -r squarespace-port .claude/skills/
+git clone https://github.com/SipMyBeers/claude-squarespace-skill.git \
+  ~/.claude/skills/claude-squarespace-skill
 ```
 
-It auto-triggers on Squarespace Custom CSS / Code Injection work, "make it match
-the worker/Cloudflare version," or debugging invisible text / white hero /
-broken mobile / stuck carousel / empty footer / unstyled pasted markup.
+Or drop the packaged `.skill` bundle into Claude Code. Then it **auto-triggers**
+whenever you touch Squarespace Custom CSS / Code Injection, paste HTML/CSS into a
+Squarespace Code Block, ask to "make it match the Cloudflare/worker version," or
+debug invisible text / a white hero / broken mobile / a stuck carousel / an
+empty footer.
 
 ## Contents
 
 ```
-squarespace-port/
+.
 ├── SKILL.md              # workflow + the highest-value gotchas
 └── references/
     └── gotchas.md        # exhaustive checklist, copy-paste CSS/JS, symptom→cause table
@@ -39,14 +55,16 @@ squarespace-port/
 
 ## The two facts that reframe everything
 
-1. **Custom CSS lives at `Design → Custom CSS`** (`/config/design/custom-css`) —
-   not Settings, not "Website > Styles", not `/config/custom-css`.
-2. **Squarespace strips `<style>` from Code Blocks** (keeps `<script>`) — so all
-   CSS must live in the Custom CSS panel, not alongside your pasted markup.
+1. **Custom CSS lives at `Design → Custom CSS`** (`/config/design/custom-css`).
+2. **Squarespace strips `<style>` from Code Blocks** (it keeps `<script>`) — so
+   all CSS must live in the Custom CSS panel, never alongside your pasted markup.
 
-See `SKILL.md` for the rest.
+Read `SKILL.md` for the rest, and `references/gotchas.md` for the full checklist
+and copy-paste snippets.
 
-## License / contributing
+## Contributing
 
-MIT. Corrections and additional Squarespace gotchas welcome — the value compounds
-as more platform traps get documented in one place.
+MIT-licensed. **PRs with additional Squarespace gotchas are very welcome** — the
+value of this compounds as more of the platform's traps get documented in one
+place. Found a new one? Add it to `references/gotchas.md` and the symptom→cause
+table, and open a pull request.
